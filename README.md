@@ -115,3 +115,7 @@ Also test with the connected displays (the cursor moves by itself for a moment):
 ```bash
 swift run Checks --live
 ```
+
+## License
+
+[MIT](LICENSE)
