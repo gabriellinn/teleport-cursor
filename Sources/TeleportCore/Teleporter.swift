@@ -46,6 +46,8 @@ public final class Teleporter {
         return target
     }
 
+    public var hasSavedPositions: Bool { !planner.positions.isEmpty }
+
     public func forgetPositions() {
         planner.forget()
         save()

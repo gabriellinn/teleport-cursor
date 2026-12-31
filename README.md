@@ -33,26 +33,24 @@ Press `⌃⌥T` (Control + Option + T). The cursor jumps to the other display. P
 
 ## Configuration
 
-Everything is in the menu bar icon's menu.
+Click the menu bar icon and choose **Settings…** You can also open the app again from the Applications folder to show the same window.
 
-| Option | What it does | Default |
+| Setting | What it does | Default |
 | --- | --- | --- |
-| **Teleport Cursor** | Same as the shortcut | – |
-| **Change Shortcut…** | Changes the key combination | `⌃⌥T` |
-| **Highlight Cursor on Arrival** | Shows a ring where the cursor landed | On |
-| **Open at Login** | Opens the app when you log in | Off |
-| **Forget Saved Positions** | Clears the positions; the next jump goes to the center | – |
-| **Quit** | Closes the app; the shortcut stops working | – |
+| **Shortcut** | The key combination that teleports the cursor | `⌃⌥T` |
+| **Highlight cursor on arrival** | Shows a ring where the cursor landed | On |
+| **Open at login** | Opens the app when you log in | Off |
+| **Saved positions** | **Forget** clears them; the next jump goes to the center | – |
 
 ### Change the shortcut
 
-1. Click the icon and choose **Change Shortcut…**
-2. Press the new combination. It must include `⌃`, `⌥` or `⌘`, or be a key from `F1` to `F20`.
-3. The window closes by itself and the new shortcut works right away. `Esc` cancels.
+1. In the settings window, click the button with the current shortcut.
+2. Press the new combination. It must include `⌃`, `⌥` or `⌘`, or be a key from `F1` to `F20`. `Esc` cancels.
+3. The new shortcut works right away. **Reset** brings back `⌃⌥T`.
 
 ### Open at login
 
-Turn on **Open at Login**. If macOS asks for approval, it opens System Settings: enable Teleport Cursor in the list of login items.
+Turn on **Open at login**. If macOS asks for approval, it opens System Settings: enable Teleport Cursor in the list of login items.
 
 ## How the cursor moves
 
@@ -63,11 +61,11 @@ Turn on **Open at Login**. If macOS asks for approval, it opens System Settings:
 
 ## Troubleshooting
 
-**The shortcut does nothing.** Check that the icon is in the menu bar. If it isn't, open the app from the Applications folder. If it is, another app may be using the same combination: pick a different one in **Change Shortcut…**
+**The shortcut does nothing.** Check that the icon is in the menu bar. If it isn't, open the app from the Applications folder. If it is, another app may be using the same combination: pick a different one in **Settings…**
 
 **The Mac only beeps.** The app found no other display. Check the connection and make sure mirroring is off in System Settings > Displays.
 
-**The icon doesn't show up.** The menu bar may be full. Quit other menu bar apps and see if it appears.
+**The icon doesn't show up.** The menu bar may be full. The shortcut still works, and you can open the app again to reach the settings.
 
 ## Updating
 
@@ -75,7 +73,7 @@ Quit the app, then install the new version the same way as the first time, repla
 
 ## Uninstalling
 
-1. In the app's menu, turn off **Open at Login** and choose **Quit**.
+1. In the settings, turn off **Open at login**. Then choose **Quit** in the app's menu.
 2. Move **Teleport Cursor** from the Applications folder to the Trash. If you built it from source, it is in `~/Applications`.
 3. To also delete the saved shortcut and positions:
 
