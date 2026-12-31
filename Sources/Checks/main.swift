@@ -43,9 +43,26 @@ let smaller = Display(id: "a", bounds: CGRect(x: 0, y: 0, width: 600, height: 30
 check("a resolution change keeps the proportion",
       near(p.teleport(from: CGPoint(x: 1500, y: 0), displays: [smaller, b]), CGPoint(x: 300, y: 150)))
 
+let onA = WindowInfo(pid: 1, frame: CGRect(x: 10, y: 10, width: 300, height: 300))
+let onB = WindowInfo(pid: 2, frame: CGRect(x: 1200, y: 0, width: 800, height: 600))
+let mostlyB = WindowInfo(pid: 3, frame: CGRect(x: 900, y: 0, width: 500, height: 300))
+let offScreen = WindowInfo(pid: 4, frame: CGRect(x: 9000, y: 9000, width: 500, height: 300))
+let all = [onA, mostlyB, offScreen, onB]
+check("picks the windows of the arrival display, front first",
+      WindowPicker.windows(at: CGPoint(x: 2000, y: 300), in: all, displays: [a, b]) == [mostlyB, onB])
+check("a spanning window belongs to a single display",
+      WindowPicker.windows(at: CGPoint(x: 5, y: 5), in: all, displays: [a, b]) == [onA])
+check("an empty display has nothing to focus",
+      WindowPicker.windows(at: CGPoint(x: -5, y: 5), in: all, displays: [a, b, c]).isEmpty)
+
 // Live test: really moves the cursor, then puts it back.
 if CommandLine.arguments.contains("--live") {
     let displays = Teleporter.displays()
+    for display in displays {
+        let center = CGPoint(x: display.bounds.midX, y: display.bounds.midY)
+        let found = WindowPicker.windows(at: center, in: WindowPicker.onScreen(), displays: displays)
+        print("front window on \(display.bounds): \(found.first.map { "pid \($0.pid) \($0.frame)" } ?? "none")")
+    }
     print("displays: \(displays.map { $0.bounds })")
     let suite = "teleport-cursor-checks"
     let defaults = UserDefaults(suiteName: suite)!

@@ -5,6 +5,7 @@ import ServiceManagement
 /// The app's settings, shared by the menu and the settings window.
 final class Settings: ObservableObject {
     private static let highlightKey = "showHighlight"
+    private static let focusKey = "focusWindow"
 
     @Published private(set) var shortcut = Shortcut.load()
     @Published private(set) var shortcutIsActive = false
@@ -13,6 +14,8 @@ final class Settings: ObservableObject {
     @Published private(set) var opensAtLogin = false
     @Published private(set) var loginError: String?
     @Published private(set) var hasSavedPositions = false
+    @Published private(set) var focusesWindow: Bool
+    @Published private(set) var canFocusWindows = false
     @Published var showsHighlight: Bool {
         didSet { UserDefaults.standard.set(showsHighlight, forKey: Self.highlightKey) }
     }
@@ -27,6 +30,7 @@ final class Settings: ObservableObject {
          clearPositions: @escaping () -> Void) {
         UserDefaults.standard.register(defaults: [Self.highlightKey: true])
         showsHighlight = UserDefaults.standard.bool(forKey: Self.highlightKey)
+        focusesWindow = UserDefaults.standard.bool(forKey: Self.focusKey)
         globalShortcut = GlobalShortcut(action: onShortcut)
         self.positionsExist = positionsExist
         self.clearPositions = clearPositions
@@ -38,6 +42,16 @@ final class Settings: ObservableObject {
     func refresh() {
         opensAtLogin = SMAppService.mainApp.status == .enabled
         hasSavedPositions = positionsExist()
+        canFocusWindows = WindowFocuser.isAllowed
+    }
+
+    var needsFocusPermission: Bool { focusesWindow && !canFocusWindows }
+
+    func setFocusesWindow(_ enabled: Bool) {
+        focusesWindow = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.focusKey)
+        refresh()
+        if needsFocusPermission { WindowFocuser.requestPermission() }
     }
 
     // MARK: Shortcut

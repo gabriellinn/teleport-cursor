@@ -39,6 +39,7 @@ Click the menu bar icon and choose **Settings…** You can also open the app aga
 | --- | --- | --- |
 | **Shortcut** | The key combination that teleports the cursor | `⌃⌥T` |
 | **Highlight cursor on arrival** | Shows a ring where the cursor landed | On |
+| **Focus window on arrival** | Also moves the keyboard focus to the front window of that display | Off |
 | **Open at login** | Opens the app when you log in | Off |
 | **Saved positions** | **Forget** clears them; the next jump goes to the center | – |
 
@@ -47,6 +48,12 @@ Click the menu bar icon and choose **Settings…** You can also open the app aga
 1. In the settings window, click the button with the current shortcut.
 2. Press the new combination. It must include `⌃`, `⌥` or `⌘`, or be a key from `F1` to `F20`. `Esc` cancels.
 3. The new shortcut works right away. **Reset** brings back `⌃⌥T`.
+
+### Focus the window too
+
+With **Focus window on arrival** on, what you type goes to the front window of the display the cursor moved to. If that display has no windows, the focus stays where it was.
+
+This needs the Accessibility permission, because it controls windows of other apps. When you turn it on, macOS asks for it: enable Teleport Cursor in **System Settings > Privacy & Security > Accessibility**. Everything else works without this permission.
 
 ### Open at login
 
@@ -67,9 +74,11 @@ Turn on **Open at login**. If macOS asks for approval, it opens System Settings:
 
 **The icon doesn't show up.** The menu bar may be full. The shortcut still works, and you can open the app again to reach the settings.
 
+**The cursor moves but the focus doesn't.** The Accessibility permission is missing or belongs to an older version. In **System Settings > Privacy & Security > Accessibility**, remove Teleport Cursor from the list with the **–** button. Then turn **Focus window on arrival** off and on again to grant it.
+
 ## Updating
 
-Quit the app, then install the new version the same way as the first time, replacing the old one. Your settings are kept.
+Quit the app, then install the new version the same way as the first time, replacing the old one. Your settings are kept, but macOS may ask for the Accessibility permission again.
 
 ## Uninstalling
 
