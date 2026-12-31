@@ -32,6 +32,19 @@ struct SettingsView: View {
                     Text("Highlight cursor on arrival")
                     Text("Shows a ring where the cursor lands.")
                 }
+
+                Toggle(isOn: Binding(get: { settings.focusesWindow },
+                                     set: { settings.setFocusesWindow($0) })) {
+                    Text("Focus window on arrival")
+                    if settings.needsFocusPermission {
+                        Text("Allow Teleport Cursor in Accessibility for this to work.")
+                            .foregroundColor(.red)
+                        Button("Open System Settings", action: WindowFocuser.openPermissionSettings)
+                            .buttonStyle(.link)
+                    } else {
+                        Text("Typing goes to the front window of that display.")
+                    }
+                }
             }
 
             Section {
