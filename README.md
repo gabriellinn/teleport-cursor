@@ -4,35 +4,30 @@ A macOS menu bar app that moves the cursor from one display to another with a sh
 
 ## Installation
 
-### 1. Check the requirements
+Requires macOS 13 or later and two or more displays, with mirroring off. Works on Apple silicon and Intel Macs.
 
-- macOS 13 or later
-- Two or more displays, with mirroring off
-- Xcode Command Line Tools, which include the Swift compiler
+### Download
 
-If you don't have the Command Line Tools yet, install them with:
+1. Download the `.dmg` file from the [latest release](https://github.com/gabriellinn/teleport-cursor/releases/latest).
+2. Open it and drag **Teleport Cursor** to **Applications**.
+3. Open the app from Applications. macOS blocks it the first time because it is not notarized by Apple.
+4. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**. This is only needed once per version.
 
-```bash
-xcode-select --install
-```
+The app does not show in the Dock: look for the cursor icon in the menu bar, at the top right of the screen.
 
-### 2. Install the app
+### Build from source
 
-In Terminal, go to the project folder. Adjust the path if yours is somewhere else:
-
-```bash
-cd ~/projetos/teleport-cursor
-```
-
-Then build and install:
+You need the Xcode Command Line Tools (`xcode-select --install`). Then run:
 
 ```bash
+git clone https://github.com/gabriellinn/teleport-cursor.git
+cd teleport-cursor
 ./scripts/build.sh --install
 ```
 
-The script builds the app, copies it to `~/Applications` (your user's Applications folder) and opens it. The app does not show in the Dock: look for the cursor icon in the menu bar, at the top right of the screen.
+The script builds the app, copies it to `~/Applications` (your user's Applications folder) and opens it.
 
-### 3. Try it
+### Try it
 
 Press `⌃⌥T` (Control + Option + T). The cursor jumps to the other display. Press it again and it returns to where it was.
 
@@ -68,7 +63,7 @@ Turn on **Open at Login**. If macOS asks for approval, it opens System Settings:
 
 ## Troubleshooting
 
-**The shortcut does nothing.** Check that the icon is in the menu bar. If it isn't, open the app from `~/Applications`. If it is, another app may be using the same combination: pick a different one in **Change Shortcut…**
+**The shortcut does nothing.** Check that the icon is in the menu bar. If it isn't, open the app from the Applications folder. If it is, another app may be using the same combination: pick a different one in **Change Shortcut…**
 
 **The Mac only beeps.** The app found no other display. Check the connection and make sure mirroring is off in System Settings > Displays.
 
@@ -76,12 +71,12 @@ Turn on **Open at Login**. If macOS asks for approval, it opens System Settings:
 
 ## Updating
 
-After changing the code, run the install command again. It replaces the installed version and keeps your settings.
+Quit the app, then install the new version the same way as the first time, replacing the old one. Your settings are kept.
 
 ## Uninstalling
 
 1. In the app's menu, turn off **Open at Login** and choose **Quit**.
-2. Move `~/Applications/Teleport Cursor.app` to the Trash.
+2. Move **Teleport Cursor** from the Applications folder to the Trash. If you built it from source, it is in `~/Applications`.
 3. To also delete the saved shortcut and positions:
 
 ```bash
@@ -94,6 +89,12 @@ Build the app into `build/` without installing:
 
 ```bash
 ./scripts/build.sh
+```
+
+Build the `.dmg` for a release, for Apple silicon and Intel:
+
+```bash
+./scripts/build.sh --dmg
 ```
 
 Test the logic only:
