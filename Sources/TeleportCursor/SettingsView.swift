@@ -1,4 +1,5 @@
 import SwiftUI
+import TeleportCore
 
 struct SettingsView: View {
     @ObservedObject var settings: Settings
@@ -47,6 +48,33 @@ struct SettingsView: View {
             }
 
             Section {
+                Toggle(isOn: $settings.edgeOptions.isOn) {
+                    Text("Teleport at screen edges")
+                    Text("Push past an outer edge to come out on the other side.")
+                }
+
+                if settings.edgeOptions.isOn {
+                    Picker("Active", selection: $settings.edgeOptions.trigger) {
+                        ForEach(EdgeOptions.Trigger.allCases, id: \.self) { Text($0.label) }
+                    }
+
+                    LabeledContent("Edges") {
+                        HStack(spacing: 14) {
+                            ForEach(TeleportCore.Edge.allCases, id: \.self) { edge in
+                                Toggle(edge.rawValue.capitalized, isOn: includes(edge))
+                            }
+                        }
+                        .toggleStyle(.checkbox)
+                    }
+
+                    Toggle(isOn: $settings.edgeOptions.showsGlow) {
+                        Text("Edge glow")
+                        Text("Lights up an edge you can cross as the cursor gets close.")
+                    }
+                }
+            }
+
+            Section {
                 Toggle(isOn: Binding(get: { settings.opensAtLogin },
                                      set: { settings.setOpensAtLogin($0) })) {
                     Text("Open at login")
@@ -68,5 +96,16 @@ struct SettingsView: View {
         .toggleStyle(.switch)
         .frame(width: 440)
         .fixedSize()
+    }
+
+    private func includes(_ edge: TeleportCore.Edge) -> Binding<Bool> {
+        Binding(get: { settings.edgeOptions.edges.contains(edge) },
+                set: { isOn in
+                    if isOn {
+                        settings.edgeOptions.edges.insert(edge)
+                    } else {
+                        settings.edgeOptions.edges.remove(edge)
+                    }
+                })
     }
 }

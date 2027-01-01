@@ -19,21 +19,30 @@ final class Settings: ObservableObject {
     @Published var showsHighlight: Bool {
         didSet { UserDefaults.standard.set(showsHighlight, forKey: Self.highlightKey) }
     }
+    @Published var edgeOptions = EdgeOptions.load() {
+        didSet {
+            edgeOptions.save()
+            onEdgeOptions(edgeOptions)
+        }
+    }
 
     private let globalShortcut: GlobalShortcut
     private let positionsExist: () -> Bool
     private let clearPositions: () -> Void
+    private let onEdgeOptions: (EdgeOptions) -> Void
     private var monitor: Any?
 
     init(onShortcut: @escaping () -> Void,
          positionsExist: @escaping () -> Bool,
-         clearPositions: @escaping () -> Void) {
+         clearPositions: @escaping () -> Void,
+         onEdgeOptions: @escaping (EdgeOptions) -> Void) {
         UserDefaults.standard.register(defaults: [Self.highlightKey: true])
         showsHighlight = UserDefaults.standard.bool(forKey: Self.highlightKey)
         focusesWindow = UserDefaults.standard.bool(forKey: Self.focusKey)
         globalShortcut = GlobalShortcut(action: onShortcut)
         self.positionsExist = positionsExist
         self.clearPositions = clearPositions
+        self.onEdgeOptions = onEdgeOptions
         activateShortcut()
         refresh()
     }
