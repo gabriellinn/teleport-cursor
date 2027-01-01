@@ -54,10 +54,10 @@ public struct Planner {
     }
 }
 
-private func clamp(_ value: CGFloat, _ lower: CGFloat, _ upper: CGFloat) -> CGFloat {
+func clamp(_ value: CGFloat, _ lower: CGFloat, _ upper: CGFloat) -> CGFloat {
     min(max(value, lower), upper)
 }
 
-private func distance(_ p: CGPoint, _ r: CGRect) -> CGFloat {
+func distance(_ p: CGPoint, _ r: CGRect) -> CGFloat {
     hypot(p.x - clamp(p.x, r.minX, r.maxX), p.y - clamp(p.y, r.minY, r.maxY))
 }

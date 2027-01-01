@@ -33,15 +33,20 @@ public final class Teleporter {
         }
     }
 
+    @discardableResult
+    public static func moveCursor(to point: CGPoint) -> Bool {
+        // Otherwise macOS ignores the mouse for a quarter of a second after the jump.
+        CGEventSource(stateID: .combinedSessionState)?.localEventsSuppressionInterval = 0
+        return CGWarpMouseCursorPosition(point) == .success
+    }
+
     /// Returns the arrival point, or `nil` if there is no other display.
     @discardableResult
     public func teleport() -> CGPoint? {
         guard let cursor = Self.cursorPosition(),
               let target = planner.teleport(from: cursor, displays: Self.displays()),
-              CGWarpMouseCursorPosition(target) == .success
+              Self.moveCursor(to: target)
         else { return nil }
-        // Without this, macOS ignores the mouse for a fraction of a second after the jump.
-        CGAssociateMouseAndMouseCursorPosition(1)
         save()
         return target
     }

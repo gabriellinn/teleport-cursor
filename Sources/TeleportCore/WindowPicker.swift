@@ -13,17 +13,19 @@ public struct WindowInfo: Equatable {
 }
 
 public enum WindowPicker {
-    /// Windows that belong to the display containing `point`, keeping the front-to-back order.
+    /// Windows that belong to the display containing `point`, best choice first: the ones under
+    /// the point, as a click would pick, then the others. Each group is ordered front to back.
     /// A window that spans displays belongs to the one that shows most of it.
     public static func windows(at point: CGPoint, in windows: [WindowInfo],
                                displays: [Display]) -> [WindowInfo] {
         guard let target = displays.first(where: { $0.bounds.contains(point) }) else { return [] }
-        return windows.filter { window in
+        let onTarget = windows.filter { window in
             let visible = overlap(window.frame, target.bounds)
             return visible > 0 && displays.allSatisfy {
                 $0 == target || overlap(window.frame, $0.bounds) < visible
             }
         }
+        return onTarget.filter { $0.frame.contains(point) } + onTarget.filter { !$0.frame.contains(point) }
     }
 
     /// Regular windows on screen, front to back. Needs no permission.

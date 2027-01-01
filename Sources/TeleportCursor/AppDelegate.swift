@@ -8,8 +8,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var settings = Settings(
         onShortcut: { [weak self] in self?.teleport() },
         positionsExist: { [weak self] in self?.teleporter.hasSavedPositions ?? false },
-        clearPositions: { [weak self] in self?.teleporter.forgetPositions() }
+        clearPositions: { [weak self] in self?.teleporter.forgetPositions() },
+        onEdgeOptions: { [weak self] in self?.edgeTeleporter.apply($0) }
     )
+    private lazy var edgeTeleporter = EdgeTeleporter { [weak self] arrival, changedDisplay in
+        if changedDisplay { self?.arrived(at: arrival) }
+    }
     private lazy var settingsWindow = SettingsWindow(settings: settings)
     private var statusItem: NSStatusItem!
 
@@ -22,8 +26,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         statusItem.menu = menu
 
-        // The window explains what is wrong and how to fix it.
-        if !settings.shortcutIsActive || settings.needsFocusPermission { settingsWindow.show() }
+        edgeTeleporter.apply(settings.edgeOptions)
+
+        // The window explains the conflict and lets the user pick another shortcut.
+        if !settings.shortcutIsActive { settingsWindow.show() }
     }
 
     // Opening the app again shows the settings, even if the menu bar icon is hidden.
@@ -77,6 +83,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         settings.refresh()
+        arrived(at: arrival)
+    }
+
+    private func arrived(at arrival: CGPoint) {
         if settings.showsHighlight { highlight.show(at: arrival) }
         if settings.focusesWindow { windowFocuser.focusWindow(at: arrival) }
     }
