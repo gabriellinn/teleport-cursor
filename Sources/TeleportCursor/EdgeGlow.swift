@@ -1,13 +1,14 @@
 import AppKit
 import TeleportCore
 
-/// A soft light on the edge, beside the cursor. It brightens as the cursor gets closer.
+/// A blue cloud that drifts on the edge, beside the cursor. It gets stronger as the cursor gets
+/// closer.
 final class EdgeGlow {
-    static let length: CGFloat = 280
-    static let depth: CGFloat = 36
+    static let length: CGFloat = 380
+    static let depth: CGFloat = 110
 
-    private static let lightBlue = CGColor(red: 0.45, green: 0.74, blue: 1, alpha: 1)
     private static let blue = CGColor(red: 0.16, green: 0.48, blue: 1, alpha: 1)
+    private static let lightBlue = CGColor(red: 0.36, green: 0.68, blue: 1, alpha: 1)
 
     private var panel: OverlayPanel?
     private var edge: Edge?
@@ -22,7 +23,10 @@ final class EdgeGlow {
         if panel == nil || edge != self.edge || scale != self.scale {
             hide()
             let panel = OverlayPanel(quartzFrame: frame)
-            panel.canvas.addSublayer(Self.makeLayer(edge, scale: scale))
+            panel.canvas.addSublayer(Self.makeLayer(
+                edge, scale: scale,
+                reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+            ))
             panel.alphaValue = strength
             panel.orderFrontRegardless()
             self.panel = panel
@@ -52,43 +56,63 @@ final class EdgeGlow {
         }
     }
 
-    static func makeLayer(_ edge: Edge, scale: CGFloat) -> CALayer {
-        let size = edge.isVertical ? CGSize(width: depth, height: length) : CGSize(width: length, height: depth)
+    static func makeLayer(_ edge: Edge, scale: CGFloat, reduceMotion: Bool) -> CALayer {
+        // Drawn for the left edge, then turned to face the others.
         let root = CALayer()
-        root.frame = CGRect(origin: .zero, size: size)
+        root.bounds = CGRect(x: 0, y: 0, width: depth, height: length)
+        root.contentsScale = scale
 
-        // Half an ellipse of light, centered on the edge. Layers measure y from the bottom up.
-        let light = CAGradientLayer()
-        light.type = .radial
-        light.frame = root.bounds
-        light.colors = [lightBlue.copy(alpha: 0.75)!, blue.copy(alpha: 0.35)!, blue.copy(alpha: 0)!]
-        light.locations = [0, 0.4, 1]
-        let line = CAGradientLayer()
-        let clear = blue.copy(alpha: 0)!
-        line.colors = [clear, blue, lightBlue, blue, clear]
-        line.cornerRadius = 1.5
-        let thickness: CGFloat = 3
+        // Puffs drift and breathe at unrelated paces, so the cloud never seems to repeat.
+        let puffs = [makePuff(blue, reach: 86, length: 290, offset: 0),
+                     makePuff(lightBlue, reach: 66, length: 170, offset: -66),
+                     makePuff(lightBlue, reach: 58, length: 160, offset: 70)]
+        let paces: [(drift: CGFloat, period: CFTimeInterval)] = [(20, 2.3), (34, 1.7), (-36, 1.9)]
+        for (puff, pace) in zip(puffs, paces) {
+            puff.contentsScale = scale
+            root.addSublayer(puff)
+            guard !reduceMotion else { continue }
+            sway(puff, "transform.translation.y", from: -pace.drift, to: pace.drift, period: pace.period)
+            sway(puff, "transform.scale.x", from: 0.75, to: 1.25, period: pace.period * 0.7)
+            sway(puff, "opacity", from: 0.65, to: 1, period: pace.period * 0.9)
+        }
+
+        let angle: CGFloat
         switch edge {
-        case .left:
-            (light.startPoint, light.endPoint) = (CGPoint(x: 0, y: 0.5), CGPoint(x: 1, y: 1))
-            line.frame = CGRect(x: 0, y: 0, width: thickness, height: length)
-        case .right:
-            (light.startPoint, light.endPoint) = (CGPoint(x: 1, y: 0.5), CGPoint(x: 0, y: 1))
-            line.frame = CGRect(x: depth - thickness, y: 0, width: thickness, height: length)
-        case .top:
-            (light.startPoint, light.endPoint) = (CGPoint(x: 0.5, y: 1), CGPoint(x: 1, y: 0))
-            line.frame = CGRect(x: 0, y: depth - thickness, width: length, height: thickness)
-        case .bottom:
-            (light.startPoint, light.endPoint) = (CGPoint(x: 0.5, y: 0), CGPoint(x: 1, y: 1))
-            line.frame = CGRect(x: 0, y: 0, width: length, height: thickness)
+        case .left: angle = 0
+        case .right: angle = .pi
+        case .top: angle = -.pi / 2
+        case .bottom: angle = .pi / 2
         }
-        if !edge.isVertical {
-            (line.startPoint, line.endPoint) = (CGPoint(x: 0, y: 0.5), CGPoint(x: 1, y: 0.5))
-        }
-        for layer in [root, light, line] { layer.contentsScale = scale }
-        root.addSublayer(light)
-        root.addSublayer(line)
+        root.setAffineTransform(CGAffineTransform(rotationAngle: angle))
+        let size = edge.isVertical ? root.bounds.size : CGSize(width: length, height: depth)
+        root.position = CGPoint(x: size.width / 2, y: size.height / 2)
         return root
+    }
+
+    /// Centered on the edge: only the half facing the screen shows.
+    private static func makePuff(_ color: CGColor, reach: CGFloat, length: CGFloat, offset: CGFloat) -> CALayer {
+        let puff = CAGradientLayer()
+        puff.type = .radial
+        puff.bounds = CGRect(x: 0, y: 0, width: reach * 2, height: length)
+        puff.position = CGPoint(x: 0, y: Self.length / 2 + offset)
+        (puff.startPoint, puff.endPoint) = (CGPoint(x: 0.5, y: 0.5), CGPoint(x: 1, y: 1))
+        // Follows a bell curve, so the cloud fades out without a visible outline.
+        let stops = stride(from: 0.0, through: 1, by: 0.125)
+        puff.locations = stops.map { NSNumber(value: $0) }
+        puff.colors = stops.map { color.copy(alpha: 0.4 * (exp(-4 * $0 * $0) - exp(-4)))! }
+        return puff
+    }
+
+    private static func sway(_ layer: CALayer, _ keyPath: String, from: CGFloat, to: CGFloat,
+                             period: CFTimeInterval) {
+        let animation = CABasicAnimation(keyPath: keyPath)
+        animation.fromValue = from
+        animation.toValue = to
+        animation.duration = period
+        animation.autoreverses = true
+        animation.repeatCount = .infinity
+        animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        layer.add(animation, forKey: keyPath)
     }
 }
 
