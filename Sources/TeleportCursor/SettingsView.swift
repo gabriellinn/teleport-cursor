@@ -36,13 +36,12 @@ struct SettingsView: View {
                 Toggle(isOn: Binding(get: { settings.focusesWindow },
                                      set: { settings.setFocusesWindow($0) })) {
                     Text("Focus window on arrival")
-                    if settings.needsFocusPermission {
-                        Text("Allow Teleport Cursor in Accessibility for this to work.")
-                            .foregroundColor(.red)
-                        Button("Open System Settings", action: WindowFocuser.openPermissionSettings)
+                    Text("Typing goes to the window under the cursor.")
+                    if settings.focusesWindow, !settings.picksExactWindow {
+                        Button("Allow Accessibility to tell apart windows of the same app…",
+                               action: WindowFocuser.requestPermission)
                             .buttonStyle(.link)
-                    } else {
-                        Text("Typing goes to the front window of that display.")
+                            .font(.subheadline)
                     }
                 }
             }

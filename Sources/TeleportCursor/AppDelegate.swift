@@ -22,8 +22,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.delegate = self
         statusItem.menu = menu
 
-        // The window explains what is wrong and how to fix it.
-        if !settings.shortcutIsActive || settings.needsFocusPermission { settingsWindow.show() }
+        // The window explains the conflict and lets the user pick another shortcut.
+        if !settings.shortcutIsActive { settingsWindow.show() }
     }
 
     // Opening the app again shows the settings, even if the menu bar icon is hidden.

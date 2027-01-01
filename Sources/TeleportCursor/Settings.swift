@@ -15,7 +15,7 @@ final class Settings: ObservableObject {
     @Published private(set) var loginError: String?
     @Published private(set) var hasSavedPositions = false
     @Published private(set) var focusesWindow: Bool
-    @Published private(set) var canFocusWindows = false
+    @Published private(set) var picksExactWindow = false
     @Published var showsHighlight: Bool {
         didSet { UserDefaults.standard.set(showsHighlight, forKey: Self.highlightKey) }
     }
@@ -42,16 +42,13 @@ final class Settings: ObservableObject {
     func refresh() {
         opensAtLogin = SMAppService.mainApp.status == .enabled
         hasSavedPositions = positionsExist()
-        canFocusWindows = WindowFocuser.isAllowed
+        picksExactWindow = WindowFocuser.isAllowed
     }
-
-    var needsFocusPermission: Bool { focusesWindow && !canFocusWindows }
 
     func setFocusesWindow(_ enabled: Bool) {
         focusesWindow = enabled
         UserDefaults.standard.set(enabled, forKey: Self.focusKey)
         refresh()
-        if needsFocusPermission { WindowFocuser.requestPermission() }
     }
 
     // MARK: Shortcut

@@ -2,33 +2,38 @@ import AppKit
 import ApplicationServices
 import TeleportCore
 
-/// Gives keyboard focus to the front window of a display. Requires the Accessibility permission.
+/// Gives keyboard focus to the window under the cursor, as a click would, but without pressing
+/// whatever is there. With the Accessibility permission it picks the exact window; without it,
+/// it can only bring that window's app forward.
 final class WindowFocuser {
     // Off the main thread because an unresponsive app can delay its answers.
     private let queue = DispatchQueue(label: "window-focuser", qos: .userInteractive)
 
     static var isAllowed: Bool { AXIsProcessTrusted() }
 
-    /// Shows the system prompt if the permission is missing.
+    /// Adds the app to the Accessibility list, through the system prompt, and opens that list.
     static func requestPermission() {
         let prompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
         _ = AXIsProcessTrustedWithOptions([prompt: true] as CFDictionary)
-    }
-
-    static func openPermissionSettings() {
         let page = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
         if let url = URL(string: page) { NSWorkspace.shared.open(url) }
     }
 
     /// Leaves the focus alone if the display at `point` has no windows.
     func focusWindow(at point: CGPoint) {
-        guard Self.isAllowed else { return }
+        let isAllowed = Self.isAllowed
         let displays = Teleporter.displays()
         queue.async {
             let candidates = WindowPicker.windows(at: point, in: WindowPicker.onScreen(), displays: displays)
             // Some apps keep invisible helper windows, which Accessibility does not list.
-            for candidate in candidates where Self.focus(candidate) { return }
+            if isAllowed, candidates.contains(where: Self.focus) { return }
+            if let first = candidates.first { Self.activateApp(first.pid) }
         }
+    }
+
+    private static func activateApp(_ pid: pid_t) {
+        guard let app = NSRunningApplication(processIdentifier: pid), !app.isActive else { return }
+        app.activate(options: [])
     }
 
     private static func focus(_ target: WindowInfo) -> Bool {

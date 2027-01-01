@@ -39,7 +39,7 @@ Click the menu bar icon and choose **Settings…** You can also open the app aga
 | --- | --- | --- |
 | **Shortcut** | The key combination that teleports the cursor | `⌃⌥T` |
 | **Highlight cursor on arrival** | Shows a ring where the cursor landed | On |
-| **Focus window on arrival** | Also moves the keyboard focus to the front window of that display | Off |
+| **Focus window on arrival** | Also moves the keyboard focus to the window under the cursor | Off |
 | **Open at login** | Opens the app when you log in | Off |
 | **Saved positions** | **Forget** clears them; the next jump goes to the center | – |
 
@@ -51,9 +51,9 @@ Click the menu bar icon and choose **Settings…** You can also open the app aga
 
 ### Focus the window too
 
-With **Focus window on arrival** on, what you type goes to the front window of the display the cursor moved to. If that display has no windows, the focus stays where it was.
+With **Focus window on arrival** on, what you type goes to the window under the cursor after the jump, as if you had clicked it, but without pressing any button or link. If there is no window under the cursor, the front window of that display gets the focus. If the display has no windows, the focus stays where it was.
 
-This needs the Accessibility permission, because it controls windows of other apps. When you turn it on, macOS asks for it: enable Teleport Cursor in **System Settings > Privacy & Security > Accessibility**. Everything else works without this permission.
+This works without any permission when each display shows a different app. If the same app has windows on both displays, macOS only lets Teleport Cursor choose between them with the Accessibility permission. To grant it, click the link under the option in the settings and enable Teleport Cursor in the list.
 
 ### Open at login
 
@@ -74,11 +74,11 @@ Turn on **Open at login**. If macOS asks for approval, it opens System Settings:
 
 **The icon doesn't show up.** The menu bar may be full. The shortcut still works, and you can open the app again to reach the settings.
 
-**The cursor moves but the focus doesn't.** The Accessibility permission is missing or belongs to an older version. In **System Settings > Privacy & Security > Accessibility**, remove Teleport Cursor from the list with the **–** button. Then turn **Focus window on arrival** off and on again to grant it.
+**The cursor moves but the focus doesn't.** Check that **Focus window on arrival** is on. If it only fails between windows of the same app, the Accessibility permission is missing or belongs to an older version: in **System Settings > Privacy & Security > Accessibility**, remove Teleport Cursor with the **–** button, then grant it again from the settings window.
 
 ## Updating
 
-Quit the app, then install the new version the same way as the first time, replacing the old one. Your settings are kept, but macOS may ask for the Accessibility permission again.
+Quit the app, then install the new version the same way as the first time, replacing the old one. Your settings are kept, but you need to grant the optional Accessibility permission again.
 
 ## Uninstalling
 

@@ -50,6 +50,8 @@ let offScreen = WindowInfo(pid: 4, frame: CGRect(x: 9000, y: 9000, width: 500, h
 let all = [onA, mostlyB, offScreen, onB]
 check("picks the windows of the arrival display, front first",
       WindowPicker.windows(at: CGPoint(x: 2000, y: 300), in: all, displays: [a, b]) == [mostlyB, onB])
+check("prefers the window under the cursor",
+      WindowPicker.windows(at: CGPoint(x: 1900, y: 500), in: all, displays: [a, b]) == [onB, mostlyB])
 check("a spanning window belongs to a single display",
       WindowPicker.windows(at: CGPoint(x: 5, y: 5), in: all, displays: [a, b]) == [onA])
 check("an empty display has nothing to focus",
