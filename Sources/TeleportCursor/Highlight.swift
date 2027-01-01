@@ -2,40 +2,23 @@ import AppKit
 
 /// Shows where the cursor landed.
 final class Highlight {
-    private var panel: NSPanel?
+    private var panel: OverlayPanel?
 
     func show(at point: CGPoint) {
         panel?.orderOut(nil)
-        // Quartz measures y from the top down; AppKit, from the bottom up on the primary screen.
-        guard let primary = NSScreen.screens.first else { return }
-        let center = NSPoint(x: point.x, y: primary.frame.height - point.y)
         let side = PortalAnimation.side
-        let newPanel = NSPanel(contentRect: NSRect(x: center.x - side / 2, y: center.y - side / 2,
-                                                   width: side, height: side),
-                               styleMask: [.borderless, .nonactivatingPanel],
-                               backing: .buffered, defer: false)
-        newPanel.isOpaque = false
-        newPanel.backgroundColor = .clear
-        newPanel.hasShadow = false
-        newPanel.ignoresMouseEvents = true
-        newPanel.isReleasedWhenClosed = false
-        newPanel.level = .screenSaver
-        newPanel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
-
-        let view = NSView(frame: NSRect(x: 0, y: 0, width: side, height: side))
-        view.wantsLayer = true
-        newPanel.contentView = view
+        let newPanel = OverlayPanel(quartzFrame: CGRect(x: point.x - side / 2, y: point.y - side / 2,
+                                                        width: side, height: side))
         panel = newPanel
         newPanel.orderFrontRegardless()
 
-        let screen = NSScreen.screens.first { NSMouseInRect(center, $0.frame, false) } ?? primary
         CATransaction.begin()
         CATransaction.setCompletionBlock { [weak self] in
             newPanel.orderOut(nil)
             if self?.panel === newPanel { self?.panel = nil }
         }
-        view.layer?.addSublayer(PortalAnimation.makeLayer(
-            scale: screen.backingScaleFactor,
+        newPanel.canvas.addSublayer(PortalAnimation.makeLayer(
+            scale: NSScreen.screens.map(\.backingScaleFactor).max() ?? 2,
             reduceMotion: NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         ))
         CATransaction.commit()

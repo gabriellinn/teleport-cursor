@@ -24,6 +24,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate {
         window.title = "Teleport Cursor"
         window.isReleasedWhenClosed = false
         window.delegate = self
+        // Otherwise the edges would not work while this window is in front.
+        window.acceptsMouseMovedEvents = true
         window.center()
         return window
     }
